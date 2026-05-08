@@ -5,6 +5,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.k2_latihanapi.api.ApiClient
 import com.example.k2_latihanapi.databinding.FragmentProductBinding
@@ -39,6 +40,13 @@ class ProductFragment : Fragment() {
         viewModel.products.observe(viewLifecycleOwner) { productList ->
             adapter = ProductAdapter(productList)
             binding.rvProducts.adapter = adapter
+        }
+        viewModel.isLoading.observe(viewLifecycleOwner){isLoading ->
+            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
+
+        binding.fabAddProduct.setOnClickListener {
+            findNavController().navigate(R.id.action_productFragment_to_addProductFragment)
         }
     }
 

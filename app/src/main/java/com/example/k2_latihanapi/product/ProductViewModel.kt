@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.k2_latihanapi.api.ApiService
 import com.example.k2_latihanapi.model.Product
+import com.example.k2_latihanapi.model.ProductBody
 import kotlinx.coroutines.launch
 
 class ProductViewModel(private val apiService: ApiService) : ViewModel() {
@@ -17,6 +18,9 @@ class ProductViewModel(private val apiService: ApiService) : ViewModel() {
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
+
+    private val _successMessage = MutableLiveData<String?>()
+    val successMessage: LiveData<String?> = _successMessage
 
     fun getProductsFromAPI() {
         _isLoading.value = true
@@ -32,6 +36,24 @@ class ProductViewModel(private val apiService: ApiService) : ViewModel() {
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "Gagal mengambil data: ${e.message}"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun addProduct(body: ProductBody) {
+        _isLoading.value = true
+        viewModelScope.launch {
+            try {
+                val response = apiService.createProduct(body)
+                if (response.isSuccessful) {
+                    _successMessage.value = "Produk berhasil ditambahkan"
+                } else {
+                    _errorMessage.value = "Gagal Menambah Produk"
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = "Error Koneksi : ${e.message}"
             } finally {
                 _isLoading.value = false
             }
